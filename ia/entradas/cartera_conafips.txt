@@ -1,0 +1,13 @@
+Nombre: CONAFIPS Cartera (saldos de cartera condensado a nivel mensual, año 2025)
+Fuente: Corporación Nacional de Finanzas Populares y Solidarias (CONAFIPS) (datosabiertos.gob.ec)
+Descripción: Contiene los datos de la calidad de cartera de CONAFIPS.
+Separador de columnas: ;
+Primeras líneas del archivo:
+Saldos totalizados a nivel mensual fuente Saldos de cartera;;;;;
+Fecha corte;Numero de Organizaciones con saldos de cartera;Cartera por vencer;Cartera Vencida;Cartera castigada;Total de la deuda
+31/1/2025;239;539948819,1;115;8610108,27;539948934,1
+28/2/2025;235;529644489,5;115;8609884,53;529644604,5
+31/3/2025;231;527210903,1;115;8606958,19;527211018,1
+30/4/2025;228;522406925,4;115;8605786,85;522407040,4
+31/5/2025;231;524799027,2;115;8605128,31;524799142,2
+30/6/2025;232;523659127,2;115;8604760,22;523659242,2

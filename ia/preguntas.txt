@@ -1,0 +1,37 @@
+Preguntas de negocio usadas en la condicion "preguntas" (4 por dataset).
+
+ventas_sri
+1. ¿Cuánto vendió cada provincia en 2025?
+2. ¿En qué mes del año se hicieron más compras?
+3. ¿Qué parte de las ventas de cada sector corresponde a exportaciones?
+4. ¿En cuántos cantones se declararon ventas?
+
+precios_molinos
+1. ¿Cómo cambió el precio por kilogramo del trigo importado de un año a otro?
+2. ¿Cuánto se pagó en total por el trigo nacional en 2025?
+3. ¿En qué provincia es más cara la harina de trigo para panadería?
+4. ¿Cuántos productos distintos reporta cada cantón?
+
+cartera_conafips
+1. ¿Cuál fue la cartera total de CONAFIPS en 2025?
+2. ¿Cuántas organizaciones tuvieron saldo de cartera durante el año?
+3. ¿Cómo evolucionó la cartera vencida mes a mes?
+4. ¿Cuál fue la cartera castigada promedio del año?
+
+cartera_banecuador
+1. ¿Cuántos clientes tiene BanEcuador en todo el país?
+2. ¿Cuál es la morosidad de BanEcuador a nivel nacional?
+3. ¿Cuál es el saldo promedio de cartera por cliente en cada provincia?
+4. ¿Qué provincia tiene más operaciones de crédito?
+
+seguro_depositos
+1. ¿Cuánto tendría que pagar en total el seguro de depósitos?
+2. ¿Cuántos beneficiarios hay en cada provincia?
+3. ¿Cuántas entidades en liquidación hay en cada sector?
+4. ¿Cuál es el costo contingente por beneficiario en cada segmento?
+
+depositos_entidades
+1. ¿Qué porcentaje de los depósitos del sistema está cubierto por el seguro?
+2. ¿Cuántos clientes hay en cada tipo de institución?
+3. ¿Cuántas entidades contribuyen en cada tipo de institución?
+4. ¿Cuál es la concentración de clientes promedio por tipo de institución?

@@ -1,0 +1,1 @@
+{"respuestas": [{"pregunta": 1, "expresion": "ultimo([Total de la deuda])", "filtro": ""}, {"pregunta": 2, "expresion": "maximo([Numero de Organizaciones con saldos de cartera])", "filtro": ""}, {"pregunta": 3, "expresion": "suma([Cartera Vencida]) por [Fecha corte]", "filtro": ""}, {"pregunta": 4, "expresion": "promedio([Cartera castigada])", "filtro": ""}]}

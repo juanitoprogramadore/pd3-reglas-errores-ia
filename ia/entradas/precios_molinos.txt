@@ -1,0 +1,14 @@
+Nombre: Precios promedio mensuales de agroindustrias correspondientes a molinos empresariales
+Fuente: Ministerio de Agricultura y Ganadería (MAG) (datosabiertos.gob.ec)
+Descripción: Archivo estadístico sobre precios mensuales de agroindustrias reportados por los molinos empresariales de 3 provincias. Datos desde el año 2012. Corte septiembre 2026.
+Separador de columnas: ;
+Primeras líneas del archivo:
+PAAC_ANIO;PAAC_MES;DPA_PROVINCIA;DPA_CANTON;PAAC_PRODUCTO;PAAC_PRESENTACION;PAAC_TIPO;PAAC_PRECIO_USD;PAAC_PRECIO_USD_KG
+2012;Enero;Chimborazo;Riobamba;Harina de Trigo - Panadería;Saco de 50,00 kilogramos;Venta;37.50;0.75
+2012;Enero;Chimborazo;Riobamba;Trigo Importado;Quintal de 100,00 libras;Compra;14.00;0.31
+2012;Enero;Manabí;Manta ;Harina de Trigo - Panadería;Saco de 50,00 kilogramos;Venta;37.00;0.74
+2012;Enero;Manabí;Manta ;Harina de Trigo - Repostería;Saco de 50,00 kilogramos;Venta;38.00;0.76
+2012;Enero;Pichincha;Cayambe;Harina de Trigo - Panadería;Saco de 50,00 kilogramos;Venta;34.00;0.68
+2026;Julio;Pichincha;Quito ;Harina de Trigo - Repostería;Saco de 50,00 kilogramos;Venta;37.00;0.74
+2026;Julio;Pichincha;Quito ;Trigo Importado;Quintal de 100,00 libras;Compra;14.00;0.30
+2026;Julio;Pichincha;Quito ;Trigo Nacional;Quintal de 100,00 libras;Compra;24.00;0.52

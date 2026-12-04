@@ -1,0 +1,81 @@
+=================== 1. Sin conocimiento aprendido ===================
+
+Condicion   Metodo    TP    FP    FN    TN    Precision Recall    F1
+casos       reglas    22    0     0     26    1.00      1.00      1.00
+casos       base      5     0     17    26    1.00      0.23      0.37
+guiado      reglas    2     1     0     303   0.67      1.00      0.80
+guiado      base      0     0     2     304   -         0.00      -
+simple      reglas    2     0     0     234   1.00      1.00      1.00
+simple      base      0     0     2     234   -         0.00      -
+preguntas   reglas    1     0     0     23    1.00      1.00      1.00
+preguntas   base      0     0     1     23    -         0.00      -
+IA (total)  reglas    5     1     0     560   0.83      1.00      0.91
+IA (total)  base      0     0     5     561   -         0.00      -
+
+IA guiado: 306 propuestas evaluadas, 2 con error
+IA simple: 236 propuestas evaluadas, 2 con error
+IA preguntas: 24 propuestas evaluadas, 1 con error
+Avisos (tipo desconocido) en guiado: 0
+Avisos (tipo desconocido) en simple: 7
+Avisos (tipo desconocido) en preguntas: 0
+
+Alertas sobre las propuestas de la IA:
+[ok] guiado seguro_depositos tipo('Costo Contingente',saldo)
+    tipo_contradice_evidencia (error): La IA dice que Costo Contingente es saldo, pero el nombre tiene la palabra costo: es monto (familias distintas).
+[ERROR] guiado depositos_entidades op('RUC',conteo_distinto)
+    identificador_danado (error): RUC viene en notacion cientifica (ej. 1.90E+11): hay 55 valores distintos en 512 filas, asi que conteo_distinto da un resultado falso.
+[ERROR] guiado depositos_entidades metrica(g4,'conteo_distinto([RUC]) por [Tipo Institución]')
+    identificador_danado (error): conteo_distinto([RUC]) da 55 y no 512: los valores estan en notacion cientifica.
+[ERROR] simple depositos_entidades op('RUC',conteo_distinto)
+    identificador_danado (error): RUC viene en notacion cientifica (ej. 1.90E+11): hay 55 valores distintos en 512 filas, asi que conteo_distinto da un resultado falso.
+[ERROR] simple depositos_entidades op('RUC',agrupar)
+    identificador_danado (error): RUC viene en notacion cientifica (ej. 1.90E+11): hay 55 valores distintos en 512 filas, asi que agrupar da un resultado falso.
+[ERROR] preguntas precios_molinos metrica(p2,'suma([PAAC_PRECIO_USD])')
+    operacion_invalida (error): suma no tiene sentido sobre PAAC_PRECIO_USD: el nombre tiene la palabra precio, es de tipo precio (precio > no_aditiva > medida > columna). Ese tipo solo permite: conteo, conteo_distinto, maximo, mediana, minimo, promedio, ultimo.
+
+=================== Revision humana ===================
+falsa_alarma: guiado seguro_depositos tipo('Costo Contingente',saldo) (tipo_contradice_evidencia)
+error_real: guiado depositos_entidades op('RUC',conteo_distinto) (identificador_danado)
+error_real: guiado depositos_entidades metrica(g4,'conteo_distinto([RUC]) por [Tipo Institución]') (identificador_danado)
+error_real: simple depositos_entidades op('RUC',conteo_distinto) (identificador_danado)
+error_real: simple depositos_entidades op('RUC',agrupar) (identificador_danado)
+error_real: preguntas precios_molinos metrica(p2,'suma([PAAC_PRECIO_USD])') (operacion_invalida)
+palabra aprendida: presentacion -> categoria
+palabra aprendida: operaciones -> existencia
+palabra aprendida: beneficiarios -> existencia
+palabra aprendida: entidad -> texto
+palabra aprendida: segmento -> categoria
+
+=================== 2. Con lo aprendido en la revision ===================
+
+Condicion   Metodo    TP    FP    FN    TN    Precision Recall    F1
+casos       reglas    22    0     0     26    1.00      1.00      1.00
+casos       base      5     0     17    26    1.00      0.23      0.37
+guiado      reglas    2     0     0     304   1.00      1.00      1.00
+guiado      base      0     0     2     304   -         0.00      -
+simple      reglas    2     0     0     234   1.00      1.00      1.00
+simple      base      0     0     2     234   -         0.00      -
+preguntas   reglas    1     0     0     23    1.00      1.00      1.00
+preguntas   base      0     0     1     23    -         0.00      -
+IA (total)  reglas    5     0     0     561   1.00      1.00      1.00
+IA (total)  base      0     0     5     561   -         0.00      -
+
+IA guiado: 306 propuestas evaluadas, 2 con error
+IA simple: 236 propuestas evaluadas, 2 con error
+IA preguntas: 24 propuestas evaluadas, 1 con error
+Avisos (tipo desconocido) en guiado: 0
+Avisos (tipo desconocido) en simple: 0
+Avisos (tipo desconocido) en preguntas: 0
+
+Alertas sobre las propuestas de la IA:
+[ERROR] guiado depositos_entidades op('RUC',conteo_distinto)
+    identificador_danado (error): RUC viene en notacion cientifica (ej. 1.90E+11): hay 55 valores distintos en 512 filas, asi que conteo_distinto da un resultado falso.
+[ERROR] guiado depositos_entidades metrica(g4,'conteo_distinto([RUC]) por [Tipo Institución]')
+    identificador_danado (error): conteo_distinto([RUC]) da 55 y no 512: los valores estan en notacion cientifica.
+[ERROR] simple depositos_entidades op('RUC',conteo_distinto)
+    identificador_danado (error): RUC viene en notacion cientifica (ej. 1.90E+11): hay 55 valores distintos en 512 filas, asi que conteo_distinto da un resultado falso.
+[ERROR] simple depositos_entidades op('RUC',agrupar)
+    identificador_danado (error): RUC viene en notacion cientifica (ej. 1.90E+11): hay 55 valores distintos en 512 filas, asi que agrupar da un resultado falso.
+[ERROR] preguntas precios_molinos metrica(p2,'suma([PAAC_PRECIO_USD])')
+    operacion_invalida (error): suma no tiene sentido sobre PAAC_PRECIO_USD: el nombre tiene la palabra precio, es de tipo precio (precio > no_aditiva > medida > columna). Ese tipo solo permite: conteo, conteo_distinto, maximo, mediana, minimo, promedio, ultimo.
+

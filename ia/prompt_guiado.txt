@@ -1,0 +1,37 @@
+Hola. Estoy armando el modelo semántico de un dataset: una descripción de cada columna que después usa otra IA para responder preguntas de negocio sin ver las filas originales.
+
+Te paso el nombre del dataset, una descripción corta, las columnas y algunas filas de ejemplo.
+
+Para cada columna dime:
+- "rol": "medida" o "dimension".
+- "tipo": uno de esta lista:
+    monto (dinero de un flujo del periodo: ventas, pagos, costos)
+    cantidad (número de cosas que ocurrieron en el periodo: transacciones, registros)
+    saldo (dinero acumulado a una fecha de corte: cartera, depósitos, deuda)
+    existencia (número de cosas vigentes a una fecha de corte: clientes, organizaciones)
+    precio (valor por unidad)
+    porcentaje
+    tasa
+    indice
+    categoria (texto que clasifica: provincia, sector, tipo)
+    codigo (código de una clasificación)
+    identificador (identifica a una entidad: RUC, cédula, id)
+    fecha
+    anio
+    mes
+    texto (nombres o texto libre)
+- "agregaciones": las operaciones que tiene sentido aplicar a esa columna cuando se resume el dataset, de esta lista: suma, promedio, mediana, minimo, maximo, conteo, conteo_distinto, agrupar, ultimo (valor del último periodo).
+- "descripcion": una frase corta.
+
+Después propón 5 métricas útiles para un tablero con este dataset. Escríbelas con esta sintaxis:
+    operacion([Columna]) por [Columna], [Columna]
+- operacion: suma, promedio, mediana, minimo, maximo, conteo, conteo_distinto o ultimo.
+- Los nombres de columna van entre corchetes, escritos igual que en el encabezado.
+- "por ..." es opcional y sirve para agrupar.
+- Puedes combinar resultados con div(a, b) o resta(a, b). Ejemplo: div(suma([A]), suma([B])) por [C]
+
+Responde solo con un JSON con esta forma, sin texto adicional:
+{"columnas": [{"columna": "...", "rol": "...", "tipo": "...", "agregaciones": ["..."], "descripcion": "..."}],
+ "metricas": [{"nombre": "...", "expresion": "..."}]}
+
+DATASET

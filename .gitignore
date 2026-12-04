@@ -1,0 +1,10 @@
+# conocimiento que se crea al usar el sistema
+conocimiento/aprendido.db
+conocimiento/vacio.db
+resultados/prueba.db
+
+# temporales de LaTeX
+articulo/*.aux
+articulo/*.log
+articulo/*.out
+articulo/*.toc

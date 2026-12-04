@@ -1,0 +1,13 @@
+created(1796136259.261151).
+assert(revision(rev(guiado,seguro_depositos,tipo('Costo Contingente',saldo)),tipo_contradice_evidencia,falsa_alarma,'2026-12-01 09:44')).
+assert(excepcion(seguro_depositos,'Costo Contingente',tipo_contradice_evidencia)).
+assert(revision(rev(guiado,depositos_entidades,op('RUC',conteo_distinto)),identificador_danado,error_real,'2026-12-01 09:44')).
+assert(revision(rev(guiado,depositos_entidades,metrica(g4,'conteo_distinto([RUC]) por [Tipo Institución]')),identificador_danado,error_real,'2026-12-01 09:44')).
+assert(revision(rev(simple,depositos_entidades,op('RUC',conteo_distinto)),identificador_danado,error_real,'2026-12-01 09:44')).
+assert(revision(rev(simple,depositos_entidades,op('RUC',agrupar)),identificador_danado,error_real,'2026-12-01 09:44')).
+assert(revision(rev(preguntas,precios_molinos,metrica(p2,'suma([PAAC_PRECIO_USD])')),operacion_invalida,error_real,'2026-12-01 09:44')).
+assert(palabra_aprendida(presentacion,categoria)).
+assert(palabra_aprendida(operaciones,existencia)).
+assert(palabra_aprendida(beneficiarios,existencia)).
+assert(palabra_aprendida(entidad,texto)).
+assert(palabra_aprendida(segmento,categoria)).

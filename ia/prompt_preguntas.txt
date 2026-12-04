@@ -1,0 +1,18 @@
+Hola. Tengo un dataset y necesito traducir preguntas de negocio a una expresión que calcule la respuesta. La expresión se ejecuta sobre todas las filas del archivo.
+
+Sintaxis de la expresión:
+    operacion([Columna]) por [Columna], [Columna]
+- operacion: suma, promedio, mediana, minimo, maximo, conteo, conteo_distinto o ultimo (valor del último periodo).
+- Los nombres de columna van entre corchetes, escritos igual que en el encabezado.
+- "por ..." es opcional y sirve para agrupar.
+- Puedes combinar resultados con div(a, b) o resta(a, b). Ejemplo: div(suma([A]), suma([B])) por [C]
+- Si la pregunta habla de un solo producto, provincia o año, no pongas ese filtro en la expresión; escríbelo aparte en "filtro" (texto libre).
+
+Responde solo con un JSON con esta forma, sin texto adicional:
+{"respuestas": [{"pregunta": 1, "expresion": "...", "filtro": "..."}]}
+
+DATASET
+(bloque del archivo entradas/<dataset>.txt)
+
+PREGUNTAS
+(las 4 preguntas del dataset, ver preguntas.txt)

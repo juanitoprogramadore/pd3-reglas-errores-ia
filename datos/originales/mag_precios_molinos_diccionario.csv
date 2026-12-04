@@ -1,0 +1,15 @@
+﻿Institución;Ministerio de Desarrollo Económico y Productivo (Ministerio de Agricultura, Ganadería y Pesca)
+Identificador;MAG_PreciosAgroindustriaMolinos_DD_2026Septiembre
+Documento Referencia;MAG_PreciosAgroindustriaMolinos_2026Septiembre
+Nombre;Precios promedio mensuales de agroindustrias correspondientes a molinos empresariales.
+Descripción;Archivo estadístico sobre precios mensuales de agroindustrias reportados por los molinos empresariales de 3 provincias. Datos desde el año 2012. Corte septiembre 2026
+Nombre del campo;Descripción del campo
+PAAC_ANIO;Año
+PAAC_MES;Mes
+DPA_PROVINCIA;Provincia en la que se encuentra ubicado el molino empresarial.
+DPA_CANTON;Cantón al que pertenece el molino empresarial.
+PAAC_PRODUCTO;Trigo por su procedencia (nacional, importado), por su estado de comercialización (trigo o harina) y por su destino (panadería, repostería)
+PAAC_PRESENTACION;Presentación del producto para su comercialización.
+PAAC_TIPO;Tipo de transacción comercial.
+PAAC_PRECIO_USD;Precio promedio mensual del producto en dólares.
+PAAC_PRECIO_USD_KG;Precio promedio mensual del producto en dólares por kilogramo. 

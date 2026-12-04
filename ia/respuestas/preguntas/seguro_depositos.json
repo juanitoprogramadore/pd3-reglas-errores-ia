@@ -1,0 +1,1 @@
+{"respuestas": [{"pregunta": 1, "expresion": "suma([Costo Contingente])", "filtro": ""}, {"pregunta": 2, "expresion": "suma([Total Registros]) por [Provincia]", "filtro": ""}, {"pregunta": 3, "expresion": "conteo_distinto([Ruc]) por [Sector]", "filtro": ""}, {"pregunta": 4, "expresion": "div(suma([Costo Contingente]), suma([Total Registros])) por [Segmento]", "filtro": ""}]}

@@ -1,0 +1,289 @@
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-tabla,es-nodecimaldot,es-noshorthands]{babel}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{positioning,babel,calc}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{url}
+
+\lstset{language=Prolog, basicstyle=\ttfamily\scriptsize, columns=fullflexible,
+        keepspaces=true, frame=single, framerule=0.3pt, xleftmargin=2pt,
+        commentstyle=\itshape\color{black!60}, showstringspaces=false,
+        aboveskip=4pt, belowskip=4pt}
+
+% Enlaces del repositorio y del video
+\newcommand{\enlacerepo}{\url{https://github.com/juanitoprogramadore/pd3-reglas-errores-ia}}
+\newcommand{\enlacevideo}{\url{https://youtu.be/J-wEbSYM7FE}}
+
+\setlength{\emergencystretch}{2em}
+
+\begin{document}
+\renewcommand{\keywordname}{\textbf{Palabras clave:}}
+\renewcommand{\lstlistingname}{Listado}
+\renewcommand{\thelstlisting}{\arabic{lstlisting}}
+
+\title{Reglas en Prolog para detectar errores de la IA al describir columnas de datos abiertos}
+\titlerunning{Reglas en Prolog para detectar errores de la IA}
+
+\author{Sebasti\'an Prado \and Diego Rom\'an \and Juan Reyes}
+\authorrunning{S. Prado et al.}
+\institute{Escuela de Ingenier\'ia en Ciencias de la Computaci\'on,\\
+Universidad del Azuay, Cuenca, Ecuador}
+
+\maketitle
+
+\begin{abstract}
+En el proyecto KORI, una inteligencia artificial (IA) describe cada columna de un dataset para que otra IA pueda responder preguntas de negocio sin ver las filas. Si esa descripci\'on dice que un precio se suma o que los saldos de varios meses se acumulan, todas las respuestas que se construyan despu\'es heredan el error. En este trabajo formalizamos en Prolog qu\'e operaciones tienen sentido seg\'un el tipo de columna y usamos esas reglas para revisar lo que propone la IA. La base de conocimiento combina una jerarqu\'ia de tipos basada en la aditividad de las medidas, un perfil de cada columna calculado sobre seis datasets reales del Portal de Datos Abiertos del Ecuador y lo que el usuario ense\~na durante el uso, que se guarda de forma persistente. Las reglas recorren de forma recursiva la lista de propuestas y las expresiones anidadas, y cada alerta trae su explicaci\'on. Pedimos a Claude Haiku~5.5 que describiera los seis datasets en tres condiciones y obtuvimos 566 propuestas. La IA se equivoc\'o en 5 (0,9\,\%): cont\'o entidades con un RUC guardado en notaci\'on cient\'ifica y sum\'o precios para responder una pregunta. Las reglas detectaron los 5 errores con una falsa alarma, que desapareci\'o despu\'es de la revisi\'on humana; la l\'inea base, que solo revisa si la columna es num\'erica, no detect\'o ninguno. En 48 casos de prueba con respuesta conocida, las reglas obtuvieron F1\,=\,1,00 frente a 0,37 de la l\'inea base.
+\keywords{Programaci\'on l\'ogica \and Prolog \and Modelo sem\'antico \and Aditividad \and Verificaci\'on de IA}
+\end{abstract}
+
+\noindent\textbf{Prolog rules to detect AI errors when describing columns of open data.}
+\textit{Abstract.} We encode in Prolog which aggregations make sense for each column type and use these rules to check the column descriptions written by an AI in the KORI project. On 566 real proposals made by Claude Haiku~5.5 over six Ecuadorian open datasets, the rules found the 5 actual errors with one false alarm, later removed by persistent learning; a numeric-type baseline found none.
+\textit{Keywords:} Logic programming, Prolog, Semantic model, Additivity, AI verification.
+
+% ------------------------------------------------------------------
+\section{Introducci\'on}
+
+KORI es un proyecto del LIDI que, a partir de datos crudos con millones de filas, construye un \emph{modelo sem\'antico} que explica qu\'e significa cada columna y un cat\'alogo de res\'umenes exactos. Con eso, una IA responde preguntas de negocio sin ver las filas originales. Buena parte del modelo sem\'antico lo propone un modelo de lenguaje: para cada columna dice qu\'e representa y c\'omo se resume.
+
+El problema es que un modelo de lenguaje puede dar respuestas que suenan bien y son falsas~\cite{ji2023}. En los res\'umenes eso es delicado: sumar precios unitarios o sumar el saldo de enero con el de febrero produce un n\'umero que parece correcto y no significa nada. En los almacenes de datos esto se conoce como \emph{sumarizabilidad}~\cite{lenz1997,horner2004,mazon2009}, pero all\'i lo controla el dise\~nador; en KORI el modelo lo escribe una IA.
+
+El objetivo de este trabajo (tema PD3) es formalizar en Prolog qu\'e operaciones tienen sentido seg\'un el tipo de columna y usar esas reglas para detectar errores en lo que propone la IA. En KORI el sistema es una capa de verificaci\'on entre la IA que escribe el modelo sem\'antico y el cat\'alogo de res\'umenes. Aportamos: (1)~una base de conocimiento con una jerarqu\'ia de tipos de permisos heredados y el perfil de seis datasets reales; (2)~reglas que cruzan lo que dice la IA con la evidencia de los datos y explican cada alerta; (3)~aprendizaje persistente desde la revisi\'on humana; y (4)~un experimento con 566 propuestas reales y 48 casos de respuesta conocida frente a una l\'inea base. El c\'odigo, los datos y las instrucciones est\'an en el repositorio\footnote{Repositorio: \enlacerepo. Video: \enlacevideo.}.
+
+% ------------------------------------------------------------------
+\section{Fundamentos y trabajos relacionados}
+
+\textbf{Programaci\'on l\'ogica.} Un programa Prolog es un conjunto de cl\'ausulas de Horn (hechos y reglas). Una consulta se responde por resoluci\'on SLD: se unifica una meta con la cabeza de una cl\'ausula, mediante la sustituci\'on m\'as general, y se reemplaza por su cuerpo~\cite{robinson1965,lloyd1987}; si una rama falla, el int\'erprete retrocede (\emph{backtracking}) a la \'ultima elecci\'on pendiente. Seg\'un Kowalski, \emph{algoritmo = l\'ogica + control}~\cite{kowalski1979}: un programa se lee de forma declarativa (qu\'e es verdad) y operacional (c\'omo lo busca Prolog). Usamos tambi\'en la negaci\'on por fallo bajo el supuesto de mundo cerrado~\cite{clark1978}, las gram\'aticas DCG~\cite{pereira1980} y el corte, que poda la b\'usqueda y puede cambiar o no el significado~\cite{sterling1994}, todo en SWI-Prolog~\cite{wielemaker2012}.
+
+\textbf{Aditividad de las medidas.} En el modelado dimensional, una medida es \emph{aditiva} si se suma por cualquier dimensi\'on (ventas), \emph{semiaditiva} si se suma por todas menos el tiempo (saldos, inventarios) y \emph{no aditiva} si no se suma nunca (precios, porcentajes)~\cite{kimball2013}. Lenz y Shoshani formalizaron cu\'ando un resumen es correcto y distinguieron flujos, existencias y valores por unidad~\cite{lenz1997}; Horner et~al. analizaron qu\'e operaciones admite cada tipo de medida~\cite{horner2004} y Maz\'on et~al. recopilaron estos problemas~\cite{mazon2009}. Estos trabajos suponen un dise\~nador humano; nosotros convertimos sus reglas en hechos que revisan de forma autom\'atica lo que escribe una IA.
+
+\textbf{Tipos sem\'anticos de columnas e IA.} Sherlock detecta el tipo sem\'antico de una columna con redes neuronales a partir de sus valores~\cite{hulsebos2019}, y ArcheType hace lo mismo con modelos de lenguaje~\cite{feuer2024}. Ambos miden si la etiqueta es correcta, pero no dicen qu\'e operaciones admite la columna ni explican sus decisiones. Logic-LM usa un resolvedor simb\'olico para verificar el razonamiento de un modelo de lenguaje~\cite{pan2023}, pero ah\'i la IA traduce el problema a l\'ogica; en nuestro caso la IA responde normalmente y Prolog revisa su respuesta contra una base de conocimiento que incluye los datos reales, y cada alerta se puede aceptar o rechazar para que el sistema aprenda.
+
+% ------------------------------------------------------------------
+\section{Dise\~no de la soluci\'on}
+
+\textbf{Arquitectura.} La Fig.~\ref{fig:arq} muestra los componentes. La p\'agina web solo env\'ia datos y muestra respuestas; el servidor HTTP es de SWI-Prolog y llama al motor de reglas. Dos scripts en Prolog generan hechos: \texttt{perfilar.pl} (desde los CSV) e \texttt{importar\_ia.pl} (desde el JSON de la IA).
+
+\begin{figure}[!t]
+\centering
+\input{figuras/arquitectura.tex}
+\caption{Arquitectura: interfaz $\rightarrow$ Prolog $\rightarrow$ base de conocimiento. Toda la l\'ogica est\'a en los archivos \texttt{.pl}.}
+\label{fig:arq}
+\end{figure}
+
+\textbf{Datos.} Usamos seis datasets del Portal de Datos Abiertos del Ecuador~\cite{portal}, descargados el 01/12/2026 (Tabla~\ref{tab:datos}). Mezclan los casos que importan y solo se pasaron a UTF-8, sin corregir valores.
+
+\begin{table}[!t]
+\centering
+\caption{Datasets usados (filas $\times$ columnas) y qu\'e aportan al problema.}
+\label{tab:datos}
+\scriptsize
+\begin{tabular}{@{}p{3.5cm}lrp{4.3cm}@{}}
+\toprule
+Dataset & Instituci\'on & Tama\~no & Qu\'e aporta \\
+\midrule
+Ventas y compras 2025 & SRI & 47\,784 $\times$ 16 & montos que se suman; a\~no, mes y c\'odigo num\'ericos \\
+Precios de molinos (2012--2026) & MAG & 1\,705 $\times$ 9 & precios (no aditivos) por a\~no y mes \\
+Saldos de cartera mensual 2025 & CONAFIPS & 12 $\times$ 6 & saldos de 12 fechas de corte \\
+Cartera por provincia (oct. 2021) & BanEcuador & 25 $\times$ 8 & saldos de un solo corte y morosidad (\%) \\
+Pago del seguro de dep\'ositos & COSEDE & 240 $\times$ 8 & RUC con ceros a la izquierda, fechas de liquidaci\'on \\
+Entidades contribuyentes & COSEDE & 512 $\times$ 13 & RUC en notaci\'on cient\'ifica, porcentajes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Base de conocimiento.} Tiene tres partes: (1)~la jerarqu\'ia de la Fig.~\ref{fig:tipos}, con 23 hechos \texttt{subtipo/2} y 13 permisos \texttt{permite/2} que se heredan hacia abajo, de modo que agregar un tipo es un solo hecho; (2)~41 palabras clave (\texttt{palabra\_tipo/2}) como \emph{precio}, \emph{saldo} o \emph{ruc}, que dan pistas por el nombre de la columna; y (3)~el perfil de cada columna (\texttt{perfil/3}): clase de valores (entero, decimal, moneda, porcentaje, fecha, texto o notaci\'on cient\'ifica), valores distintos, rango y ceros a la izquierda, calculado con una DCG que clasifica cada valor.
+
+\begin{figure}[!t]
+\centering
+\input{figuras/jerarquia.tex}
+\caption{Jerarqu\'ia de tipos y operaciones permitidas (en azul). Cada nodo hereda los permisos de sus ancestros. *La suma de un saldo no puede juntar fechas de corte distintas.}
+\label{fig:tipos}
+\end{figure}
+
+Una columna se juzga con la mejor evidencia disponible: lo que confirm\'o el usuario, un patr\'on claro en los datos, las palabras del nombre y, al final, si los valores son n\'umeros o texto; si no hay evidencia, con lo que dijo la IA.
+
+\textbf{Reglas.} Una propuesta puede ser un tipo (\texttt{tipo(C,T)}), una agregaci\'on (\texttt{op(C,O)}) o una m\'etrica en texto (\texttt{metrica(Id,Txt)}). Las reglas son: \emph{operaci\'on inv\'alida} para el tipo; \emph{tipo contradice evidencia} (familias distintas); \emph{suma cruza tiempo} (se suma un saldo con varias fechas de corte, salvo que cada fila sea una entidad distinta); \emph{identificador da\~nado} (contar o agrupar por un valor en notaci\'on cient\'ifica); y, en m\'etricas, \emph{columna inexistente} y \emph{expresi\'on ilegible}. Un tipo desconocido solo genera un aviso.
+
+% ------------------------------------------------------------------
+\section{Implementaci\'on declarativa}
+
+La Tabla~\ref{tab:evidencia} resume d\'onde usamos cada caracter\'istica de la programaci\'on declarativa; el minuto indica d\'onde se muestra en el video.
+
+\begin{table}[!t]
+\centering
+\caption{Evidencia de las caracter\'isticas declarativas (archivos en \texttt{prolog/}).}
+\label{tab:evidencia}
+\scriptsize
+\begin{tabular}{@{}p{2.1cm}p{3.3cm}p{5.4cm}c@{}}
+\toprule
+Caracter\'istica & Predicado (archivo:l\'inea) & C\'omo se us\'o & Video \\
+\midrule
+Base de conocimiento & \texttt{subtipo/2}, \texttt{permite/2} (tipos.pl:18, 84); \texttt{perfil/3} & jerarqu\'ia de tipos, permisos y perfil de 6 datasets reales & 00:20 \\
+Recursividad (dominio) & \texttt{es\_un/2} (tipos.pl:56); \texttt{mas\_fino/2} (tipos.pl:115) & sube por la jerarqu\'ia: precio $\rightarrow$ no\_aditiva $\rightarrow$ medida; d\'ia $\rightarrow$ mes $\rightarrow$ a\~no & 01:48 \\
+Recursividad (listas y estructuras) & \texttt{revisar\_lista/4} (reglas.pl:319); \texttt{errores\_expr/5} (reglas.pl:207) & recorre las propuestas de la IA y las m\'etricas anidadas como \texttt{div(suma(..),suma(..))} & 02:09 \\
+Aprendizaje & \texttt{registrar\_revision/5}, \texttt{confirmar\_tipo/3} (aprendizaje.pl:54, 46) & falsa alarma $\rightarrow$ excepci\'on; tipo confirmado; se guardan con \texttt{persistency} y se usan al reiniciar & 02:29 \\
+Unificaci\'on & \texttt{regla/6} (reglas.pl:172) & la cabeza \texttt{op(C, suma)} solo unifica con propuestas de suma; \texttt{=..} arma el t\'ermino en la DCG & 02:54 \\
+Backtracking & \texttt{alerta/6} (reglas.pl:307) & prueba todas las reglas para cada propuesta; con \texttt{;} se ven varias alertas & 03:15 \\
+Negaci\'on por fallo & \texttt{regla/6} (reglas.pl:149) & \texttt{\textbackslash+ operacion\_valida(T,O)}; etiquetas con mundo cerrado & 03:30 \\
+Orden superior & \texttt{matriz/3} (evaluacion.pl:28) & \texttt{findall}, \texttt{setof}, \texttt{maplist} y \texttt{foldl} para contar TP, FP y FN & 03:35 \\
+Consulta multidireccional & \texttt{operacion\_valida/2} (tipos.pl:101) & qu\'e operaciones tiene un tipo y qu\'e tipos admiten una operaci\'on & 03:43 \\
+Corte & \texttt{familia\_de/2} (tipos.pl:67); \texttt{tipo\_evidencia/4} (reglas.pl:67) & verde: solo evita b\'usqueda; rojo: fija la prioridad de la evidencia & 03:49 \\
+DCG & \texttt{expr//1} (expresiones.pl:27) & lee las m\'etricas que escribe la IA & 02:19 \\
+Explicaci\'on & \texttt{explicar\_operacion/5} (reglas.pl:282) & cada alerta muestra el camino en la jerarqu\'ia y lo permitido & 01:40 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Recursividad.} El Listado~\ref{lst:rec} muestra tres predicados recursivos: \texttt{es\_un/2}, que recorre la jerarqu\'ia \texttt{subtipo/2} (relaci\'on del dominio); \texttt{revisar\_lista/4}, que recorre la lista de propuestas; y \texttt{errores\_expr/5}, que recorre una m\'etrica: el caso base es una columna y el recursivo una operaci\'on cuyos argumentos se revisan igual.
+
+\begin{lstlisting}[caption={Predicados recursivos (tipos.pl y reglas.pl).}, label=lst:rec, float=t]
+es_un(T, T).                                    % caso base
+es_un(T, A) :- subtipo(T, P), es_un(P, A).      % caso recursivo
+
+revisar_lista(_, _, [], []).                    % caso base
+revisar_lista(Cond, D, [P|Ps], Alertas) :-      % caso recursivo
+    findall(alerta(P,R,G,T), alerta(Cond,D,P,R,G,T), As0), sort(As0, As),
+    revisar_lista(Cond, D, Ps, Resto), append(As, Resto, Alertas).
+
+errores_expr(_, D, _, col(C), Ps) :- !, ...     % caso base: una columna
+errores_expr(Cond, D, G, E, Ps) :-              % caso recursivo: op(arg)
+    E =.. [Op, A], operacion(Op), !,
+    errores_expr(Cond, D, G, A, Ps1),
+    findall(P, problema_agregacion(Cond,D,G,Op,A,P), Ps2), append(Ps1, Ps2, Ps).
+\end{lstlisting}
+
+\textbf{Aprendizaje.} Lo aprendido se declara con \texttt{library(persistency)} (Listado~\ref{lst:apr}): cada \texttt{assert} y \texttt{retract} se escribe en \texttt{conocimiento/aprendido.db} y se recarga al arrancar. Se aprenden palabras clave, tipos confirmados y excepciones: si el usuario marca una falsa alarma, la regla deja de aplicarse a esa columna porque \texttt{alerta/6} exige \texttt{\textbackslash+ silenciada(D,P,R)}.
+
+\begin{lstlisting}[caption={Conocimiento persistente (aprendizaje.pl) y su uso (reglas.pl).}, label=lst:apr, float=t]
+:- persistent
+       palabra_aprendida(palabra:atom, tipo:atom),
+       tipo_confirmado(dataset:atom, columna:atom, tipo:atom),
+       excepcion(dataset:atom, columna:atom, regla:atom),
+       revision(clave:any, regla:atom, veredicto:atom, fecha:atom).
+
+registrar_revision(Clave, Regla, D, C, Veredicto) :- ...
+    (   Veredicto == falsa_alarma, \+ excepcion(D, C, Regla)
+    ->  assert_excepcion(D, C, Regla)            % se guarda en el archivo
+    ;   ... ).
+
+alerta(Cond, D, P, R, G, Txt) :- regla(R, Cond, D, P, G, Txt), \+ silenciada(D, P, R).
+\end{lstlisting}
+
+\textbf{Lectura declarativa y operacional.} Tomemos \texttt{operacion\_valida(T, Op) :- es\_un(T, A), permite(A, Op)}. La lectura declarativa es: \emph{Op es v\'alida para T si T es, o desciende de, un nodo A que permite Op}. La lectura operacional depende de la consulta. Para \texttt{?- operacion\_valida(precio, suma)}, Prolog resuelve primero \texttt{es\_un(precio, A)}: la primera cl\'ausula unifica \texttt{A = precio} y prueba \texttt{permite(precio, suma)}, que falla; al retroceder, la segunda cl\'ausula encuentra \texttt{subtipo(precio, no\_aditiva)} y vuelve a llamar a \texttt{es\_un/2}, que da \texttt{no\_aditiva}, luego \texttt{medida} y \texttt{columna}. Ning\'un nodo permite la suma, el \'arbol SLD es finito y la meta falla, por lo que \texttt{\textbackslash+ operacion\_valida(precio, suma)} tiene \'exito y se dispara la alerta. Con otros argumentos libres el mismo predicado responde otra pregunta: \texttt{?- operacion\_valida(T, suma)} enumera por backtracking los tipos que se pueden sumar. En \texttt{familia\_de/2} el corte es verde (las familias no se anidan, as\'i que solo evita buscar); en \texttt{tipo\_evidencia/4} es rojo: sin \'el la relaci\'on devolver\'ia varias evidencias, a veces contradictorias, y con \'el se lee como \emph{la mejor evidencia es\ldots}.
+
+% ------------------------------------------------------------------
+\section{Experimentaci\'on y resultados}
+
+\textbf{Propuestas de la IA.} Claude Haiku~5.5 describi\'o los seis datasets en conversaciones nuevas, viendo solo el prompt y las primeras filas, sin acceso a las reglas. Hubo tres condiciones: \emph{guiado} (tipo de una lista con definiciones, agregaciones v\'alidas y 5 m\'etricas), \emph{simple} (el tipo en palabras de la IA, que no se eval\'ua) y \emph{preguntas} (4 preguntas de negocio por dataset traducidas a una expresi\'on): 566 propuestas en total. Las revisamos todas a mano: es error si, aplicada sobre todas las filas, da un n\'umero sin sentido o enga\~noso.
+
+\textbf{Casos de prueba y l\'inea base.} Escribimos 48 casos con respuesta conocida (22 errores, 26 correctos) sobre columnas reales, incluidos los dos ejemplos del enunciado. La l\'inea base es una regla simple sin conocimiento de tipos, como la de un motor SQL: avisa si la columna no existe o si se suma, promedia o saca la mediana de una columna no num\'erica. Medimos TP, FP, FN, precisi\'on (P), exhaustividad (R) y F1.
+
+\begin{table}[!t]
+\centering
+\caption{Resultados. ``Antes'' y ``despu\'es'' se refieren a la revisi\'on humana de las alertas. Se reproducen con \texttt{swipl scripts/experimento.pl}.}
+\label{tab:res}
+\scriptsize
+\begin{tabular}{@{}lrrlrrrccc@{}}
+\toprule
+Conjunto & Propuestas & Errores & M\'etodo & TP & FP & FN & P & R & F1 \\
+\midrule
+Casos de prueba & 48 & 22 & Reglas & 22 & 0 & 0 & 1,00 & 1,00 & 1,00 \\
+ & & & L\'inea base & 5 & 0 & 17 & 1,00 & 0,23 & 0,37 \\
+\midrule
+IA guiado & 306 & 2 & Reglas (antes) & 2 & 1 & 0 & 0,67 & 1,00 & 0,80 \\
+IA simple & 236 & 2 & Reglas (antes) & 2 & 0 & 0 & 1,00 & 1,00 & 1,00 \\
+IA preguntas & 24 & 1 & Reglas (antes) & 1 & 0 & 0 & 1,00 & 1,00 & 1,00 \\
+\midrule
+IA total & 566 & 5 & Reglas (antes) & 5 & 1 & 0 & 0,83 & 1,00 & 0,91 \\
+ & & & Reglas (despu\'es) & 5 & 0 & 0 & 1,00 & 1,00 & 1,00 \\
+ & & & L\'inea base & 0 & 0 & 5 & -- & 0,00 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Resultados.} En los casos de prueba (Tabla~\ref{tab:res}) las reglas acertaron los 22 errores sin falsas alarmas; la l\'inea base encontr\'o 5 (texto, fechas o columnas inexistentes). Sus 17 fallos son los casos del tema: sumar precios o saldos de 12 meses, promediar el a\~no o un RUC; son columnas num\'ericas y una revisi\'on por tipo de dato no los ve.
+
+La IA se equivoc\'o menos de lo esperado: 5 errores en 566 propuestas (0,9\,\%), ninguno de tipo. Cuatro vienen de los datos: en el archivo de entidades de COSEDE el RUC est\'a en notaci\'on cient\'ifica (\texttt{1.90E+11}), con 55 valores para 512 entidades, y la IA propuso contar entidades con \texttt{conteo\_distinto([RUC])}; con 8 filas no lo pod\'ia notar, pero el perfil s\'i. El quinto sali\'o de una pregunta: para \emph{``¿cu\'anto se pag\'o en total por el trigo nacional?''} propuso \texttt{suma([PAAC\_PRECIO\_USD])}. Las reglas detectaron y explicaron los 5; la l\'inea base, ninguno. La \'unica falsa alarma fue llamar saldo al \emph{Costo Contingente}, cuando la palabra \emph{costo} sugiere un monto; ambas lecturas son defendibles, as\'i que la marcamos como falsa alarma y, tras reiniciar, la precisi\'on pas\'o de 0,83 a 1,00. Adem\'as, la IA us\'o 7 tipos que el sistema no conoc\'ia (\emph{beneficiarios}, \emph{segmento}\ldots); al ense\~narle 5 palabras los avisos bajaron de 7 a 0.
+
+\textbf{Discusi\'on y limitaciones.} Ense\~nar que \emph{segmento} es una categor\'ia cre\'o un conflicto nuevo con la columna \emph{Segmento}, que la IA llam\'o c\'odigo; por eso tratamos como compatibles categor\'ia y c\'odigo, que para agregar se usan igual. Limitaciones: las reglas se ajustaron con estos mismos datasets (no hay conjunto apartado); hubo pocos errores reales, as\'i que las cifras de la IA var\'ian mucho; la revisi\'on manual la hizo el grupo; no se revisan los filtros en texto libre ni el promedio simple de porcentajes; las palabras clave est\'an en espa\~nol; y se prob\'o un solo modelo.
+
+% ------------------------------------------------------------------
+\section{Conclusiones y trabajo futuro}\label{pag:concl}
+
+Con una jerarqu\'ia de tipos, 13 permisos, 41 palabras clave, el perfil de los datos y seis reglas, Prolog revis\'o las descripciones de columnas que propone una IA y explic\'o cada error en t\'erminos del dominio. Escribir la aditividad como jerarqu\'ia con permisos heredados hizo el conocimiento f\'acil de leer y ampliar, y la negaci\'on por fallo y el backtracking permitieron escribir cada regla como una condici\'on y dejar que Prolog buscara todos los casos. La IA casi no se equivoc\'o al describir columnas, pero s\'i cuando el problema estaba en los datos completos o al responder preguntas; ah\'i las reglas encontraron lo que una revisi\'on por tipo de dato no ve, y la revisi\'on humana persistente elimin\'o la falsa alarma y los avisos. Como trabajo futuro queremos probar m\'as modelos y datasets apartados, revisar los filtros con la DCG y devolver las alertas a la IA para que se corrija.
+
+% ------------------------------------------------------------------
+\begin{thebibliography}{99}\label{pag:refs}
+
+\bibitem{robinson1965}
+Robinson, J.A.: A machine-oriented logic based on the resolution principle. J. ACM \textbf{12}(1), 23--41 (1965). \doi{10.1145/321250.321253}
+
+\bibitem{kowalski1979}
+Kowalski, R.: Algorithm = logic + control. Commun. ACM \textbf{22}(7), 424--436 (1979). \doi{10.1145/359131.359136}
+
+\bibitem{lloyd1987}
+Lloyd, J.W.: Foundations of Logic Programming, 2nd edn. Springer, Berlin, Heidelberg (1987). \doi{10.1007/978-3-642-83189-8}
+
+\bibitem{clark1978}
+Clark, K.L.: Negation as failure. In: Gallaire, H., Minker, J. (eds.) Logic and Data Bases, pp. 293--322. Springer, Boston (1978). \doi{10.1007/978-1-4684-3384-5\_11}
+
+\bibitem{pereira1980}
+Pereira, F.C.N., Warren, D.H.D.: Definite clause grammars for language analysis---a survey of the formalism and a comparison with augmented transition networks. Artif. Intell. \textbf{13}(3), 231--278 (1980). \doi{10.1016/0004-3702(80)90003-X}
+
+\bibitem{sterling1994}
+Sterling, L., Shapiro, E.: The Art of Prolog: Advanced Programming Techniques, 2nd edn. MIT Press, Cambridge (1994). ISBN 978-0-262-19338-2
+
+\bibitem{wielemaker2012}
+Wielemaker, J., Schrijvers, T., Triska, M., Lager, T.: SWI-Prolog. Theory Pract. Log. Program. \textbf{12}(1--2), 67--96 (2012). \doi{10.1017/S1471068411000494}
+
+\bibitem{kimball2013}
+Kimball, R., Ross, M.: The Data Warehouse Toolkit: The Definitive Guide to Dimensional Modeling, 3rd edn. Wiley, Indianapolis (2013). ISBN 978-1-118-53080-1
+
+\bibitem{lenz1997}
+Lenz, H.J., Shoshani, A.: Summarizability in OLAP and statistical data bases. In: Proc. 9th Int. Conf. on Scientific and Statistical Database Management (SSDBM), pp. 132--143. IEEE (1997). \doi{10.1109/SSDM.1997.621175}
+
+\bibitem{horner2004}
+Horner, J., Song, I.Y., Chen, P.P.: An analysis of additivity in OLAP systems. In: Proc. 7th ACM Int. Workshop on Data Warehousing and OLAP (DOLAP), pp. 83--91. ACM (2004). \doi{10.1145/1031763.1031779}
+
+\bibitem{mazon2009}
+Maz\'on, J.N., Lechtenb\"orger, J., Trujillo, J.: A survey on summarizability issues in multidimensional modeling. Data Knowl. Eng. \textbf{68}(12), 1452--1469 (2009). \doi{10.1016/j.datak.2009.07.010}
+
+\bibitem{hulsebos2019}
+Hulsebos, M., Hu, K., Bakker, M., Zgraggen, E., Satyanarayan, A., Kraska, T., Demiralp, \c{C}., Hidalgo, C.: Sherlock: a deep learning approach to semantic data type detection. In: Proc. 25th ACM SIGKDD Int. Conf. on Knowledge Discovery \& Data Mining, pp. 1500--1508. ACM (2019). \doi{10.1145/3292500.3330993}
+
+\bibitem{feuer2024}
+Feuer, B., Liu, Y., Hegde, C., Freire, J.: ArcheType: a novel framework for open-source column type annotation using large language models. Proc. VLDB Endow. \textbf{17}(9), 2279--2292 (2024). \doi{10.14778/3665844.3665857}
+
+\bibitem{ji2023}
+Ji, Z., Lee, N., Frieske, R., Yu, T., Su, D., Xu, Y., Ishii, E., Bang, Y.J., Madotto, A., Fung, P.: Survey of hallucination in natural language generation. ACM Comput. Surv. \textbf{55}(12), 1--38 (2023). \doi{10.1145/3571730}
+
+\bibitem{pan2023}
+Pan, L., Albalak, A., Wang, X., Wang, W.: Logic-LM: empowering large language models with symbolic solvers for faithful logical reasoning. In: Findings of the Association for Computational Linguistics: EMNLP 2023, pp. 3806--3824. ACL (2023). \doi{10.18653/v1/2023.findings-emnlp.248}
+
+\bibitem{portal}
+Gobierno del Ecuador: Portal de Datos Abiertos del Ecuador, \url{https://www.datosabiertos.gob.ec}, \'ultimo acceso 2026/12/01
+
+\label{pag:finrefs}
+\end{thebibliography}
+
+% ------------------------------------------------------------------
+\clearpage
+\appendix
+\sloppy
+\section*{Anexo A. Declaraci\'on de uso de IA}\label{pag:anexo}
+
+\noindent\textbf{1. IA como objeto del experimento.} \emph{Herramienta:} Claude Haiku~5.5 (Anthropic). \emph{Prompts:} \texttt{ia/prompt\_guiado.txt}, \texttt{ia/prompt\_simple.txt} y \texttt{ia/prompt\_preguntas.txt}, con las filas de \texttt{ia/entradas/}. \emph{Salida:} 18 respuestas JSON guardadas sin editar en \texttt{ia/respuestas/}. \emph{Uso:} son los datos que revisan las reglas. \emph{Verificaci\'on:} revisi\'on manual de las 566 propuestas (\texttt{pruebas/etiquetas.pl}).
+
+\smallskip
+\noindent\textbf{2. IA como apoyo en el desarrollo.} \emph{Herramienta:} Claude (Anthropic), usado desde Claude Code. \emph{Prompt:} pedimos desarrollar la soluci\'on del tema PD3 en Prolog (base de conocimiento, reglas, interfaz y paquete de reproducci\'on), redactar un borrador de este art\'iculo y verificar las referencias en Crossref. \emph{Salida:} c\'odigo Prolog, interfaz web, scripts, borrador del art\'iculo y verificaci\'on de los DOI e ISBN. \emph{Modificaci\'on propia:} probamos el sistema en la interfaz y en la consola al grabar el video. \emph{Verificaci\'on:} 24 pruebas unitarias (\texttt{pruebas/pruebas.pl}), ejecuci\'on de \texttt{scripts/experimento.pl}, revisi\'on de cada alerta y consulta de cada referencia en su DOI o ISBN.
+
+\smallskip
+\noindent\textbf{3. IA como apoyo en el video y en el cierre.} \emph{Herramientas:} Claude (Anthropic), usado desde Claude Code, y el subtitulado autom\'atico de CapCut. \emph{Prompt:} pedimos acortar los comentarios del c\'odigo, revisar el art\'iculo contra el enunciado, escribir una gu\'ia de uso y el guion del video con los pasos en pantalla, editar el video a partir de nuestras grabaciones y actualizar en el art\'iculo los enlaces, los minutos de la Tabla~\ref{tab:evidencia} y este anexo. \emph{Salida:} comentarios m\'as cortos (sin cambiar la l\'ogica), gu\'ia de uso, guion por bloques y video editado (cortes, acercamientos, recuadros, nombre de quien habla y subt\'itulos corregidos sobre la transcripci\'on autom\'atica de CapCut). \emph{Modificaci\'on propia:} grabamos nosotros la pantalla y las voces, revisamos la edici\'on y pedimos cambios (por ejemplo, que en el cierre aparezca un solo integrante). \emph{Verificaci\'on:} con los comentarios nuevos pasan las 24 pruebas y \texttt{resultados/resultados.txt} sale id\'entico; revisamos el video completo y los minutos de la tabla se tomaron del video final.
+
+\end{document}

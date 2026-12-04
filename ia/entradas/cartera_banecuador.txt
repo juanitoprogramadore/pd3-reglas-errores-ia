@@ -1,0 +1,14 @@
+Nombre: Cartera por provincia (octubre 2021)
+Fuente: BanEcuador B.P. (datosabiertos.gob.ec)
+Descripción: Contiene información referente a las principales variables de cartera presentadas por provincia.
+Separador de columnas: ;
+Primeras líneas del archivo:
+Provincia;Nro clientes;Nro operaciones;Cartera por vencer;Cartera no devenga interes;Cartera vencida;Cartera total;Morosidad
+AZUAY;9.905;10.318;$ 50.726.006,37;$ 2.341.726,02;$ 1.131.056,50;$ 54.198.788,89;6,41%
+BOLIVAR;8.411;8.709;$ 28.297.747,07;$ 942.193,10;$ 1.061.780,58;$ 30.301.720,75;6,61%
+CAÑAR;4.402;4.724;$ 28.139.616,43;$ 752.731,34;$ 431.876,54;$ 29.324.224,31;4,04%
+CARCHI;7.410;7.935;$ 38.207.057,01;$ 1.822.835,65;$ 2.967.213,29;$ 42.997.105,95;11,14%
+CHIMBORAZO;16.761;17.334;$ 67.268.257,53;$ 1.572.253,26;$ 1.881.877,41;$ 70.722.388,20;4,88%
+COTOPAXI;11.703;12.266;$ 54.793.457,25;$ 1.883.128,70;$ 1.652.359,63;$ 58.328.945,58;6,06%
+EL ORO;12.327;12.895;$ 53.375.799,69;$ 3.728.368,84;$ 3.989.671,40;$ 61.093.839,93;12,63%
+ESMERALDAS;18.818;19.171;$ 94.942.692,20;$ 16.790.787,73;$ 15.668.425,75;$ 127.401.905,68;25,48%

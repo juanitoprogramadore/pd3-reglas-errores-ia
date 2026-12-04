@@ -1,0 +1,1 @@
+{"respuestas": [{"pregunta": 1, "expresion": "suma([Nro clientes])", "filtro": ""}, {"pregunta": 2, "expresion": "div(suma([Cartera vencida]), suma([Cartera total]))", "filtro": ""}, {"pregunta": 3, "expresion": "div(suma([Cartera total]), suma([Nro clientes])) por [Provincia]", "filtro": ""}, {"pregunta": 4, "expresion": "suma([Nro operaciones]) por [Provincia]", "filtro": ""}]}

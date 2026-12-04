@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PD3 - Revisor de columnas</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<header>
+  <h1>PD3 &middot; Reglas que detectan errores de la IA al describir columnas</h1>
+  <p>Programaci&oacute;n Declarativa &middot; Universidad del Azuay &middot; Sebasti&aacute;n Prado, Diego Rom&aacute;n, Juan Reyes</p>
+</header>
+
+<main>
+
+<section>
+  <h2>1. Revisar lo que propuso la IA</h2>
+  <div class="fila">
+    <label>Condici&oacute;n
+      <select id="cond">
+        <option value="guiado">Prompt guiado (tipos con definici&oacute;n)</option>
+        <option value="simple">Prompt simple (tipo libre)</option>
+        <option value="preguntas">Preguntas de negocio</option>
+      </select>
+    </label>
+    <label>Dataset <select id="dataset"></select></label>
+    <button id="btnRevisar">Revisar</button>
+  </div>
+  <p id="resumenRevision" class="nota"></p>
+  <table id="tablaAlertas"></table>
+</section>
+
+<section>
+  <h2>2. Probar una propuesta</h2>
+  <div class="fila">
+    <label>Dataset <select id="pDataset"></select></label>
+    <label>Clase
+      <select id="pClase">
+        <option value="operacion">Operaci&oacute;n sobre una columna</option>
+        <option value="metrica">M&eacute;trica (expresi&oacute;n)</option>
+        <option value="tipo">Tipo de una columna</option>
+      </select>
+    </label>
+  </div>
+  <div class="fila" id="pOperacion">
+    <label>Columna <select id="pColumna"></select></label>
+    <label>Operaci&oacute;n <select id="pOp"></select></label>
+  </div>
+  <div class="fila oculto" id="pMetrica">
+    <label class="ancho">Expresi&oacute;n
+      <input id="pTexto" type="text" value="suma([Total de la deuda])">
+    </label>
+  </div>
+  <div class="fila oculto" id="pTipo">
+    <label>Columna <select id="pColumna2"></select></label>
+    <label>Tipo que dice la IA <input id="pTipoTexto" type="text" value="monto"></label>
+  </div>
+  <button id="btnProbar">Probar</button>
+  <p id="leida" class="nota"></p>
+  <div id="resultadoProbar"></div>
+</section>
+
+<section>
+  <h2>3. Ense&ntilde;ar al sistema</h2>
+  <div class="fila">
+    <label>Palabra <input id="aPalabra" type="text" placeholder="beneficiarios"></label>
+    <label>Tipo <select id="aTipo"></select></label>
+    <button id="btnPalabra">Guardar palabra</button>
+  </div>
+  <div class="fila">
+    <label>Dataset <select id="cDataset"></select></label>
+    <label>Columna <select id="cColumna"></select></label>
+    <label>Tipo real <select id="cTipo"></select></label>
+    <button id="btnConfirmar">Confirmar tipo</button>
+  </div>
+  <p id="msgAprender" class="nota"></p>
+</section>
+
+<section>
+  <h2>4. Lo que el sistema aprendi&oacute;</h2>
+  <button id="btnConocimiento">Actualizar</button>
+  <button id="btnOlvidar" class="gris">Borrar todo lo aprendido</button>
+  <div id="conocimiento"></div>
+</section>
+
+<section>
+  <h2>5. Resultados: reglas frente a la l&iacute;nea base</h2>
+  <button id="btnResultados">Calcular</button>
+  <table id="tablaResultados"></table>
+</section>
+
+</main>
+
+<footer>Toda la l&oacute;gica est&aacute; en Prolog (SWI-Prolog). Esta p&aacute;gina solo env&iacute;a datos y muestra respuestas.</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
