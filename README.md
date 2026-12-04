@@ -7,7 +7,7 @@ Integrantes: Sebastián Prado, Diego Román, Juan Reyes.
 - Video: https://youtu.be/J-wEbSYM7FE
 - Repositorio: https://github.com/juanitoprogramadore/pd3-reglas-errores-ia
 
-En el proyecto KORI una IA describe cada columna de un dataset (qué es y cómo se resume) para que después otra IA pueda responder preguntas sin ver las filas. Nuestro sistema revisa esas descripciones con reglas en Prolog. Detecta, por ejemplo, cuando la IA propone **sumar precios**, **sumar saldos de meses distintos**, **promediar un año** o **contar entidades con un RUC dañado**, y explica por qué es un error. Lo que el usuario revisa (falsas alarmas, tipos confirmados, palabras nuevas) se guarda y se sigue usando después de reiniciar.
+Una IA puede describir cada columna de un dataset (qué es y cómo se resume) para que después otra IA pueda responder preguntas sin ver las filas. Nuestro sistema revisa esas descripciones con reglas en Prolog. Detecta, por ejemplo, cuando la IA propone **sumar precios**, **sumar saldos de meses distintos**, **promediar un año** o **contar entidades con un RUC dañado**, y explica por qué es un error. Lo que el usuario revisa (falsas alarmas, tipos confirmados, palabras nuevas) se guarda y se sigue usando después de reiniciar.
 
 ## Versiones usadas
 
